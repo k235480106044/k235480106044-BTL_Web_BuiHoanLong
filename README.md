@@ -35,7 +35,6 @@ lsb_release -a
 uname -a
 ```
 
-![Bước 1 - Linux OS](images/01-linux-os.png)
 
 ## Bước 2: Cài đặt Docker và Docker Compose
 
@@ -49,7 +48,6 @@ docker compose version
 docker run hello-world
 ```
 
-![Bước 2 - Docker](images/02-docker-version.png)
 
 ## Bước 3: Tạo thư mục dự án (chứa họ tên và mã sinh viên)
 
@@ -59,7 +57,6 @@ cd ~/BTL_Web_BuiHoangLong_K235480106044
 mkdir -p nginx/conf.d web1 web2 nodered/data images
 ```
 
-![Bước 3 - Thư mục dự án](images/03-folder.png)
 
 ## Bước 4: Cấu hình Cloudflare Tunnel với tên miền thật
 
@@ -74,7 +71,6 @@ mkdir -p nginx/conf.d web1 web2 nodered/data images
 
 Cả hai hostname cùng trỏ về Nginx; Nginx phân biệt website bằng header `Host` (Virtual Host).
 
-![Bước 4 - Cloudflare Tunnel](images/04-cloudflare-tunnel.png)
 
 Tệp `.env` (không đưa lên GitHub, có trong `.gitignore`):
 
@@ -148,7 +144,6 @@ volumes:
 - `mariadb` + `phpmyadmin`: cơ sở dữ liệu và công cụ quản trị (chỉ mở ở `127.0.0.1`).
 - `cloudflared`: công khai dịch vụ ra Internet qua tên miền thật, không cần mở port.
 
-![Bước 5 - docker-compose.yml](images/05-compose-file.png)
 
 ## Bước 6: Cấu hình Nginx Virtual Host – `nginx/conf.d/default.conf`
 
@@ -180,7 +175,6 @@ server {
 }
 ```
 
-![Bước 6 - Nginx](images/06-nginx-conf.png)
 
 ## Bước 7: Mã nguồn Website 1 – `web1/index.html`
 
@@ -205,14 +199,11 @@ docker exec btl_nginx nginx -t
 docker compose logs cloudflared | tail -n 10
 ```
 
-![Bước 8 - docker compose ps](images/07-compose-ps.png)
-![Bước 8 - Tunnel Healthy](images/08-tunnel-healthy.png)
 
 ## Bước 9: Kết quả vận hành Website 1 trên tên miền thật
 
 Truy cập `https://web1.troll.id.vn`:
 
-![Kết quả Website 1](images/09-web1-result.png)
 
 ## Tổng kết và bài học kinh nghiệm – Bài tập 1
 <!-- Giữ lại các lỗi thực tế đã gặp, xóa dòng không gặp -->
@@ -237,7 +228,6 @@ Truy cập `https://web1.troll.id.vn`:
 
 Mở Node-RED tại `http://localhost:1880`. Flow gồm 3 node nối nhau: **http in** (`GET /api/tacke`) → **function** → **http response** (status `200`). Flow được lưu tại `nodered/data/flows.json`.
 
-![Flow Node-RED](images/10-nodered-flow.png)
 
 ## Bước 2: Thuật toán xử lý (node function)
 
@@ -267,7 +257,6 @@ return msg;
 - Lọc sinh viên có `money >= min`, sắp xếp giảm dần theo `money`.
 - Trả về JSON đúng định dạng đề bài (`ok`, `msg`, `dssv`) và bổ sung `tong`, `trungbinh`.
 
-![Node function](images/11-nodered-function.png)
 
 ## Bước 3: Định tuyến API qua Nginx (location + proxy_pass)
 
@@ -288,13 +277,11 @@ docker compose restart nginx
 docker exec btl_nginx wget -qO- --header="Host: web.troll.id.vn" http://localhost/api/tacke
 ```
 
-![Test API bằng lệnh](images/12-curl-api.png)
 
 ## Bước 4: Kết quả API trên tên miền thật
 
 Truy cập `https://web.troll.id.vn/api/tacke`:
 
-![API JSON](images/13-api-json.png)
 
 Ví dụ phản hồi:
 
@@ -331,17 +318,14 @@ async function loadData() {
 }
 ```
 
-![Mã nguồn JS](images/14-frontend-code.png)
 
 ## Bước 6: Kết quả vận hành Website 2 trên tên miền thật
 
 Truy cập `https://web.troll.id.vn`:
 
-![Website 2](images/15-web2-result.png)
 
 Lọc với `min = 200`:
 
-![Website 2 lọc](images/16-web2-filter.png)
 
 ## Tổng kết và bài học kinh nghiệm – Bài tập 2
 <!-- Giữ lại các lỗi thực tế đã gặp, xóa dòng không gặp -->
