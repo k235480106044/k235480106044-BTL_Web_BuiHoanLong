@@ -345,18 +345,3 @@ Lọc với `min = 200`:
 
 ---
 
-# CẤU TRÚC DỰ ÁN
-
-```
-BTL_Web_BuiHoangLong_K235480106044/
-├── docker-compose.yml
-├── .env.example
-├── .gitignore
-├── chay.sh
-├── README.md
-├── images/
-├── nginx/conf.d/default.conf
-├── nodered/data/flows.json
-├── web1/index.html
-└── web2/index.html
-```
