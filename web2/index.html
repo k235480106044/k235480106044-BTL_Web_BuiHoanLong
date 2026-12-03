@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BTL Lập trình Web - Website 2 (API)</title>
+<style>
+ body{font-family:Segoe UI,Arial,sans-serif;background:#f0f4f8;margin:0;display:flex;justify-content:center;padding:40px}
+ .card{background:#fff;max-width:720px;width:100%;padding:32px;border-radius:12px;box-shadow:0 4px 16px #0002}
+ h1{color:#1a56a0;margin-top:0} .info td{padding:4px 12px 4px 0} .info td:first-child{font-weight:600}
+ table.data{border-collapse:collapse;width:100%;margin-top:16px}
+ .data th,.data td{border:1px solid #ccd;padding:8px;text-align:left} .data th{background:#1a56a0;color:#fff}
+ input,button{padding:8px 12px;font-size:15px} button{background:#1a56a0;color:#fff;border:0;border-radius:6px;cursor:pointer}
+ #status{margin-top:12px;font-weight:600} .err{color:#c00}.ok{color:#080}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>BÀI TẬP LỚN – WEBSITE 2 (API)</h1>
+  <table class="info">
+    <tr><td>Họ và tên:</td><td>Bùi Hoàng Long</td></tr>
+    <tr><td>Mã sinh viên:</td><td>K235480106044</td></tr>
+    <tr><td>Lớp:</td><td>K59KTP.K01</td></tr>
+    <tr><td>Học phần:</td><td>Lập trình Web</td></tr>
+  </table>
+  <hr>
+  <p>Lọc sinh viên có số tiền tối thiểu:
+    <input type="number" id="min" value="0" min="0">
+    <button onclick="loadData()">Gọi API</button>
+  </p>
+  <div id="status"></div>
+  <table class="data" id="tbl" hidden>
+    <thead><tr><th>#</th><th>Tên</th><th>Số tiền</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p id="sum"></p>
+</div>
+<script>
+async function loadData() {
+  const st = document.getElementById('status');
+  const min = document.getElementById('min').value || 0;
+  st.className = ''; st.textContent = 'Đang tải...';
+  try {
+    // Đường dẫn tương đối => cùng origin, Nginx proxy sang Node-RED
+    const res = await fetch('/api/tacke?min=' + encodeURIComponent(min));
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (data.ok !== 1) throw new Error(data.msg);
+    st.className = 'ok'; st.textContent = data.msg;
+    const tb = document.querySelector('#tbl tbody'); tb.innerHTML = '';
+    data.dssv.forEach((sv, i) => {
+      const tr = document.createElement('tr');
+      [i + 1, sv.name, sv.money.toLocaleString('vi-VN')].forEach(v => {
+        const td = document.createElement('td'); td.textContent = v; tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+    document.getElementById('tbl').hidden = false;
+    document.getElementById('sum').textContent =
+      'Tổng tiền: ' + data.tong.toLocaleString('vi-VN') + ' | Trung bình: ' + data.trungbinh.toLocaleString('vi-VN');
+  } catch (e) {
+    st.className = 'err'; st.textContent = 'Lỗi: ' + e.message;
+  }
+}
+loadData();
+</script>
+</body>
+</html>

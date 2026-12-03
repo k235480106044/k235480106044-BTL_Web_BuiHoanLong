@@ -1,0 +1,6 @@
+[
+ {"id":"tab1","type":"tab","label":"BTL API","disabled":false,"info":""},
+ {"id":"n_in","type":"http in","z":"tab1","name":"GET /api/tacke","url":"/api/tacke","method":"get","upload":false,"swaggerDoc":"","x":150,"y":100,"wires":[["n_fn"]]},
+ {"id":"n_fn","type":"function","z":"tab1","name":"Xử lý dssv","func":"// Thuật toán: lọc money >= min, sắp xếp giảm dần, tính tổng & trung bình\nconst ds = [\n  {name: 'Cốp', money: 123},\n  {name: 'David', money: 456},\n  {name: 'Lan', money: 300},\n  {name: 'Minh', money: 780},\n  {name: 'Hà', money: 50}\n];\nconst min = Number(msg.req.query.min) || 0;\nconst kq = ds.filter(s => s.money >= min).sort((a, b) => b.money - a.money);\nconst tong = kq.reduce((t, s) => t + s.money, 0);\nmsg.payload = {\n  ok: 1,\n  msg: 'thành công',\n  dssv: kq,\n  tong: tong,\n  trungbinh: kq.length ? Math.round(tong / kq.length) : 0\n};\nreturn msg;","outputs":1,"noerr":0,"x":350,"y":100,"wires":[["n_out"]]},
+ {"id":"n_out","type":"http response","z":"tab1","name":"","statusCode":"200","headers":{},"x":540,"y":100,"wires":[]}
+]
